@@ -25,6 +25,11 @@ dependencies:
     git: git@github.com:mianos/mianesp.git
     path: components/mqttwrapper
     version: main
+  # LD2450 frame decoder, shared with the doorbell.
+  ld2450:
+    git: git@github.com:mianos/mianesp.git
+    path: components/ld2450
+    version: main
 
   # Sensor driver — LD2450 mmWave radar, kept on its own repo.
   ldradar:

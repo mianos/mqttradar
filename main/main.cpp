@@ -175,9 +175,14 @@ private:
     EventProc* ep_b;
 };
 
+// The radar outlives every task, so a file-scope handle is enough for the
+// telemetry task to ask whether frames are still arriving.
+static LD2450* g_radar = nullptr;
+
 void radarTask(void* arg) {
     auto* combined = static_cast<CombinedEP*>(arg);
     LD2450 ld2450(combined, kUartPort);  // streams by default; no test-mode handshake
+    g_radar = &ld2450;
     DebounceRadar debounced(&ld2450, combined, 1000);
     for (;;) {
         debounced.process(0.0f);
@@ -216,6 +221,11 @@ void telemetryTask(void* arg) {
         d.AddItem("uptime", uptimeString());
         d.AddItem("heap_free", (int)esp_get_free_heap_size());
         d.AddItem("heap_min_free", (int)esp_get_minimum_free_heap_size());
+        if (g_radar != nullptr) {
+            d.AddItem("radar_frames",     (int)g_radar->frames());
+            d.AddItem("radar_bad_frames", (int)g_radar->badFrames());
+            d.AddItem("radar_age_ms",     (int)g_radar->msSinceFrame());
+        }
         app->mqtt->publish(base + "status", d.ToString());
     }
 }

@@ -4,7 +4,7 @@ An ESP32-C3 (Seeed XIAO) presence sensor built around an **HLK-LD2450** mmWave
 multi-target tracking radar. Detected targets are published over MQTT; the
 device is configured over MQTT and HTTP, and supports OTA updates with rollback.
 
-Built on **ESP-IDF v6.0.1**. Shared infrastructure comes from the `mianos/mianesp`
+Built on **ESP-IDF v6.0.3** (release/6.0). Shared infrastructure comes from the `mianos/mianesp`
 components (`wifimanager`, `webserver`, `jsonwrapper`, `nvsstoragemanager`) plus
 local `mqttwrapper` and `settings` components; the radar base classes come from
 the `mianos/ldradar` component.
@@ -18,7 +18,7 @@ selects the esp32c3 target, the custom dual-OTA partition table and OTA
 rollback.
 
 ```sh
-./build.sh            # wraps idf.py build against ESP-IDF v6.0.1
+./build.sh            # wraps idf.py build against ESP-IDF v6.0.3
 # or
 idf.py build flash monitor
 ```

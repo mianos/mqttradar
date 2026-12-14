@@ -18,7 +18,7 @@
 // trailer 55 CC. The byte-level state machine lives in mianesp
 // (components/ld2450) so this device and the doorbell decode it identically;
 // this class only owns the UART and turns frames into Range values (metres,
-// km/h).
+// m/s).
 //
 // The application owns UART configuration and driver install (see
 // setupRadarUart in main.cpp) — this class only parses the byte stream, to
@@ -58,7 +58,7 @@ public:
                     lastFrameUs = (uint32_t)(esp_timer_get_time() & 0xFFFFFFFF);
                     for (const auto& t : targets) {
                         valuesList.push_back(std::unique_ptr<Value>(
-                            new Range(t.x, t.y, t.speedKmh, t.reference)));
+                            new Range(t.x, t.y, t.speed, t.reference)));
                     }
                     return valuesList;
                 }

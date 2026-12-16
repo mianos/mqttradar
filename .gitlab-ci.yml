@@ -1,10 +1,10 @@
 stages:
   - build
 
-# Full firmware build for esp32c3 under ESP-IDF v6.0.
+# Full firmware build for esp32c3 under ESP-IDF v6.1.
 build-firmware:
   stage: build
-  image: espressif/idf:release-v6.0
+  image: espressif/idf:release-v6.1
   variables:
     IDF_TARGET: esp32c3
   script:

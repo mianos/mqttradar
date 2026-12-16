@@ -13,6 +13,7 @@ public:
         : settings(settings_in), mqtt(mqtt_in), lastPresenceMs(0) {}
 
     void Detected(Value* value_ptr) override {
+        if (!presenceDue()) return;
         JsonWrapper doc;
         doc.AddItem("event", std::string("detected"));
         if (value_ptr) {
@@ -23,6 +24,7 @@ public:
     }
 
     void Cleared() override {
+        if (!presenceDue()) return;
         JsonWrapper doc;
         doc.AddItem("event", std::string("cleared"));
         doc.AddTime();
@@ -35,17 +37,7 @@ public:
     }
 
     void PresenceUpdate(Value* value_ptr) override {
-        const uint32_t nowMs = static_cast<uint32_t>(esp_timer_get_time() / 1000);
-        const int periodSec = settings.presencePeriodSec;
-        if (periodSec <= 0) {
-            return;
-        }
-        const uint32_t requiredMs = static_cast<uint32_t>(periodSec) * 1000U;
-        if (lastPresenceMs != 0 && (nowMs - lastPresenceMs) < requiredMs) {
-            return;
-        }
-        lastPresenceMs = nowMs;
-
+        if (!presenceDue()) return;
         JsonWrapper doc;
         doc.AddItem("event", std::string("presence"));
         if (value_ptr) {
@@ -59,6 +51,19 @@ private:
     Settings& settings;
     MqttClient& mqtt;
     uint32_t lastPresenceMs;
+
+    // A flickering target can produce detected/cleared/presence events every
+    // frame. All three share one interval so the broker and the ESP-MQTT
+    // outbox are not flooded; <= 0 disables presence events on this device.
+    bool presenceDue() {
+        const int periodSec = settings.presencePeriodSec;
+        if (periodSec <= 0) return false;
+        const uint32_t nowMs = static_cast<uint32_t>(esp_timer_get_time() / 1000);
+        const uint32_t requiredMs = static_cast<uint32_t>(periodSec) * 1000U;
+        if (lastPresenceMs != 0 && (nowMs - lastPresenceMs) < requiredMs) return false;
+        lastPresenceMs = nowMs;
+        return true;
+    }
 
     static constexpr const char* TAG = "MqttEventProc";
 

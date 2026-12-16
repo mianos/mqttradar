@@ -60,8 +60,12 @@ std::string mqttUserPassword = "";   // JSON key: "mqttPassword"
 std::string sensorName       = "radar3";
 std::string tz               = "AEST-10AEDT,M10.1.0,M4.1.0/3";
 std::string ntpServer        = "time.google.com";
-int         presencePeriodSec = 1;   // min seconds between presence publishes; <=0 disables
+int         presencePeriodSec = 1;   // min seconds between radar events; <=0 disables
 ```
+
+`presencePeriodSec` also spaces `detected`/`cleared` events; a flickering target
+otherwise publishes presence at the radar frame rate and can exhaust the MQTT
+outbox. Set it to `0` to disable radar presence events.
 
 All settings are persisted as a single JSON blob in NVS under the key `config`.
 (Upgrading from the pre-v6 firmware, which used per-field NVS keys, resets

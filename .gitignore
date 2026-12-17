@@ -11,3 +11,5 @@ tags
 .vscode/
 .claude/
 .devcontainer/
+.defaults.sha
+.clangd
